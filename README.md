@@ -8,15 +8,21 @@
 
 Our first goal is simple to describe: run the same shaded, spinning torus on an Enhanced Apple //e under **ProDOS 8**, **Wozix**, and **a standalone monitor**, using the same A2Pico2 firmware and the same application source. The picture should appear on the Apple’s original composite display, not just on a card’s HDMI output.
 
-**Design preview.** This repository introduces the project. There’s no SDK to install yet, and the API and hardware support are not finalized.
+**Status: existing Wozix code, portable SDK in development.** There’s no libwoz release to install yet.
+
+## What already works
+
+The [Wozix](https://github.com/arreyder/wozix) project already has code to identify the A2Pico2, load and run coprocessor modules, and update native Apple II high-resolution graphics. Wozix also uses the card to accelerate streaming SHA-256 and CRC-32.
+
+On a physical 1 MHz Enhanced Apple //e, our standalone A2Pico2 demo averaged **32.14 frames per second** across 540 frames of wireframe and shaded graphics at 280 × 192. That run used A2BENCH, not multitasking Wozix, ProDOS or a released libwoz SDK.
+
+We plan to extract the reusable client code into libwoz and have Wozix use the same library as ProDOS applications. The work ahead is to separate the card protocols from how each system manages memory, shares devices and restores the display, then measure what that portability costs on the 65C02.
 
 ## Why a library?
 
 An Apple II program that draws a mesh shouldn't need to know which slot holds the coprocessor, how its FIFO works, or how to recover from an interrupted frame. And a ProDOS game shouldn't need a Unix-like operating system to use the hardware.
 
-libwoz grew out of [Wozix](https://github.com/arreyder/wozix). We're starting with the 1 MHz 65C02 and the A2Pico2, keeping an eye on the costs that matter on this machine: bytes linked, stack space, and cycles per frame.
-
-## What we plan to build
+## What the SDK will expose
 
 - **A small core** for device identification, capability checks, bounded waits, cancellation and error recovery.
 - **Graphics** through WozGL, with native Apple II video modes and compact updates that send only the changes needed by the next display page.
